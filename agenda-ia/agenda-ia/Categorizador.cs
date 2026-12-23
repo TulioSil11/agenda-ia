@@ -10,7 +10,6 @@ record Categorizacao(List<ItemCategorizado> Itens);
 
 class RespostaInvalidaException(string mensagem) : Exception(mensagem);
 
-/// <summary>Categorizador de alimentos do curso, com saída em JSON em vez de texto livre.</summary>
 static class Categorizador
 {
 	const string NaoEhAlimento = "Não é alimento";
@@ -48,10 +47,9 @@ static class Categorizador
 	public static UserMessageParam CriarMensagem(IEnumerable<string> itens) =>
 		new() { Content = string.Join('\n', itens) };
 
-	// O schema obriga o modelo a responder neste formato; o enum limita as categorias.
 	public static OutputConfig Saida { get; } = new()
 	{
-		Effort = Effort.Low, // tarefa simples: menos raciocínio, menos tokens de saída
+		Effort = Effort.Low,
 		Format = new JsonOutputFormat
 		{
 			Schema = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>($$"""
@@ -80,11 +78,9 @@ static class Categorizador
 
 	public static Categorizacao LerResposta(Message resposta)
 	{
-		// Uma resposta cortada (max_tokens) ou recusada (refusal) pode trazer JSON incompleto.
 		if (resposta.StopReason != "end_turn")
 			throw new RespostaInvalidaException($"O modelo não concluiu a resposta (stop_reason: {resposta.StopReason?.Raw()}).");
 
-		// O conteúdo pode começar com blocos de raciocínio, então buscamos o de texto.
 		string json = resposta.Content.Select(b => b.Value).OfType<TextBlock>().LastOrDefault()?.Text ?? "";
 		try
 		{

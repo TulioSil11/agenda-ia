@@ -1,11 +1,8 @@
-# Saída de compilação
 bin/
 obj/
 
-# Visual Studio
 .vs/
 *.user
 
-# Segredos (a chave fica no user-secrets, fora do repositório)
 .env
 secrets.json

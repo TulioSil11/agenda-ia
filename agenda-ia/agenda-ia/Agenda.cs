@@ -5,7 +5,6 @@ using Anthropic.Models.Messages;
 
 namespace agenda_ia;
 
-/// <summary>Ciclo de tool use: o modelo pede a ferramenta, o código executa e devolve o resultado.</summary>
 static class Agenda
 {
 	const int MaximoDeVoltas = 5;
@@ -36,7 +35,6 @@ static class Agenda
 
 		for (int volta = 1; volta <= MaximoDeVoltas; volta++)
 		{
-			// A API não guarda estado: cada chamada reenvia a conversa inteira.
 			Message resposta = await client.Messages.Create(new MessageCreateParams
 			{
 				Model = Custos.Modelo,
@@ -57,13 +55,11 @@ static class Agenda
 				return;
 			}
 
-			// 1. Devolvemos a resposta do modelo como veio, incluindo o raciocínio e o pedido da ferramenta.
 			mensagens.Add(new AssistantMessageParam
 			{
 				Content = resposta.Content.Select(b => new ContentBlockParam(b.Json)).ToList(),
 			});
 
-			// 2. Executamos cada ferramenta pedida. Todos os resultados vão em uma única mensagem.
 			List<ContentBlockParam> resultados = [];
 			foreach (var pedido in resposta.Content.Select(b => b.Value).OfType<ToolUseBlock>())
 			{
@@ -77,7 +73,6 @@ static class Agenda
 		throw new RespostaInvalidaException($"O modelo não chegou a uma resposta em {MaximoDeVoltas} chamadas.");
 	}
 
-	// Em caso de erro, o texto volta para o modelo, que pode corrigir o pedido.
 	static (string Conteudo, bool Erro) ExecutarFerramenta(string nome, IReadOnlyDictionary<string, JsonElement> entrada)
 	{
 		if (nome != "consultar_horarios")
@@ -90,7 +85,6 @@ static class Agenda
 		return (JsonSerializer.Serialize(new { data, horarios_livres = ConsultarHorarios(data) }), false);
 	}
 
-	// Ferramenta falsa: dados fixos no lugar de uma agenda de verdade.
 	static string[] ConsultarHorarios(DateOnly data) => data.DayOfWeek switch
 	{
 		DayOfWeek.Saturday or DayOfWeek.Sunday => [],

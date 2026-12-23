@@ -4,7 +4,6 @@ using Anthropic.Models.Messages.Batches;
 
 namespace agenda_ia;
 
-/// <summary>Envia várias listas ao categorizador de uma vez pela Batch API, pela metade do preço.</summary>
 static class Lote
 {
 	static readonly Dictionary<string, string[]> Listas = new()
@@ -23,7 +22,7 @@ static class Lote
 			{
 				Requests = Listas.Select(lista => new Request
 				{
-					CustomID = lista.Key, // identifica o resultado, que pode voltar em outra ordem
+					CustomID = lista.Key,
 					Params = new()
 					{
 						Model = Custos.Modelo,
@@ -52,7 +51,6 @@ static class Lote
 		decimal total = 0;
 		await foreach (var item in client.Messages.Batches.ResultsStreaming(lote.ID))
 		{
-			// Um item com erro não derruba os outros.
 			if (item.Result.TryPickSucceeded(out var sucesso))
 			{
 				total += Custos.Mostrar(item.CustomID, sucesso.Message.Usage, emLote: true);
